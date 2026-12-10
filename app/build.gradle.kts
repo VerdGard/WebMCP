@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -120,8 +122,9 @@ val buildRustCore by tasks.registering(Exec::class) {
     isIgnoreExitValue = false
     onlyIf {
         // Gradle cannot see the Rust toolchain in the sandbox, so check here.
-        val cargo = System.getenv("PATH").orEmpty().split(java.io.File.pathSeparator)
-            .any { java.io.File(it, "cargo").canExecute() }
+        val cargo = System.getenv("PATH").orEmpty()
+            .split(File.pathSeparator)
+            .any { File(it, "cargo").canExecute() }
         cargo
     }
 }

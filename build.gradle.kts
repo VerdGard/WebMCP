@@ -5,6 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
 }
 
-tasks.register('clean', Delete) {
-    delete rootProject.layout.buildDirectory
+tasks.register<Delete>("clean") {
+    delete(rootProject.layout.buildDirectory)
 }
