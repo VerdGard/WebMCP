@@ -63,20 +63,72 @@ class ToolCoverageTest {
         assertEquals("duplicate tool names in catalog", names.size, names.toSet().size)
     }
 
-    @Test
-    fun `every tool has a description and an object input schema`() {
+    /**
+     * One JSON object per tool, extracted by brace matching.
+     *
+     * Keys are alphabetically sorted by the generator, so `inputSchema` can precede
+     * `name`, and an empty `"properties": {}` sits inside the schema. Neither key
+     * order nor `lastIndexOf('{')` can be used to find a tool's bounds, so the
+     * objects are walked with a depth counter from the start of the tools array.
+     */
+    private fun toolBlocks(): List<String> {
         val text = assetText()
-        val names = catalogNames()
-        assertTrue(names.isNotEmpty())
-        names.forEach { name ->
-            val blockStart = text.indexOf(""""name": "$name"""")
-            assertTrue("$name not found verbatim in asset", blockStart >= 0)
-            val block = text.substring(blockStart, minOf(text.length, blockStart + 900))
+        val arrayStart = text.indexOf("\"tools\": [")
+        assertTrue("catalog has no tools array", arrayStart >= 0)
+
+        val blocks = mutableListOf<String>()
+        // The walk starts inside the array, so the array itself is depth 1 and a tool
+        // object opens at depth 2. Starting at 0 would treat the whole array as one
+        // object and yield a single block.
+        var depth = 1
+        var objectStart = -1
+        var inString = false
+        var escaped = false
+        for (i in arrayStart until text.length) {
+            val c = text[i]
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    c == '\\' -> escaped = true
+                    c == '"' -> inString = false
+                }
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                '{' -> {
+                    if (depth == 1) objectStart = i
+                    depth++
+                }
+                '}' -> {
+                    depth--
+                    if (depth == 1) {
+                        // Closing a tool object.
+                        if (objectStart >= 0) {
+                            blocks += text.substring(objectStart, i + 1)
+                            objectStart = -1
+                        }
+                    } else if (depth == 0) {
+                        // Closing the tools array.
+                        return blocks
+                    }
+                }
+            }
+        }
+        return blocks
+    }
+
+    @Test
+    fun `every tool declares a description and an object input schema`() {
+        val blocks = toolBlocks()
+        assertEquals("expected one object per catalog tool", catalogNames().size, blocks.size)
+        blocks.forEach { block ->
+            val name = Regex(""""name"\s*:\s*"([a-z_]+)"""").find(block)?.groupValues?.get(1) ?: "<unnamed>"
             assertTrue("$name has no description", block.contains("\"description\""))
             assertTrue("$name has no inputSchema", block.contains("\"inputSchema\""))
             assertTrue(
-                "$name inputSchema is not an object schema",
-                Regex(""""inputSchema"\s*:\s*\{\s*"type"\s*:\s*"object"""").containsMatchIn(block),
+                "$name inputSchema is not an object schema: $block",
+                Regex("\"type\"\\s*:\\s*\"object\"").containsMatchIn(block),
             )
         }
     }
