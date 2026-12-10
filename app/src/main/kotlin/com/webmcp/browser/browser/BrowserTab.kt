@@ -181,14 +181,14 @@ class BrowserTab(
     }
 
     private fun registerDocumentStartAgent() {
-        if (!documentStartSupported || !settings.javaScript || source().isEmpty()) return
+        if (!documentStartSupported || !settings.javascript || source().isEmpty()) return
         runCatching {
             WebViewCompat.addDocumentStartJavaScript(webView, source(), setOf("*"))
         }
     }
 
     private fun injectAgent() {
-        if (!settings.javaScript) return
+        if (!settings.javascript) return
         val src = source()
         if (src.isEmpty()) return
         // Async on purpose: this runs from page callbacks on the main thread, and
@@ -207,7 +207,7 @@ class BrowserTab(
 
     /** Re-asserts desktop mode and ad blocking after each load. */
     private fun applyPagePreferences() {
-        if (!settings.javaScript) return
+        if (!settings.javascript) return
         if (settings.desktopMode) evaluateAsync("window.__webmcp && window.__webmcp.desktop(true)")
         if (settings.adblock) evaluateAsync("window.__webmcp && window.__webmcp.adblock()")
     }
@@ -363,7 +363,7 @@ class BrowserTab(
 
     /** True once the agent answers the version handshake; injects if missing. */
     fun agentReady(timeoutMs: Long = 2500): Boolean {
-        if (!settings.javaScript) return false
+        if (!settings.javascript) return false
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             val probe = evaluateValue("(window.__webmcp && window.__webmcp.version) || 0", 1500)
@@ -382,7 +382,7 @@ class BrowserTab(
      * `{"error": ...}` object.
      */
     fun callAgent(fn: String, args: JSONObject = JSONObject(), timeoutMs: Long = 8000): JSONObject {
-        if (!settings.javaScript) {
+        if (!settings.javascript) {
             return JSONObject().put("error", "JavaScript is disabled in browser settings")
         }
         val script = "(function(){try{var r=window.__webmcp.$fn($args);" +
@@ -415,7 +415,7 @@ class BrowserTab(
      * silently resolving one would make the tool appear to hang.
      */
     fun executeJs(script: String, timeoutMs: Long): JSONObject {
-        if (!settings.javaScript) {
+        if (!settings.javascript) {
             return JSONObject().put("error", "JavaScript is disabled in browser settings")
         }
         val source = JSONObject.quote(script)

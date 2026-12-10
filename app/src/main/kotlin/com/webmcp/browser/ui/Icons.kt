@@ -166,9 +166,9 @@ object WebMcpIcons {
         moveTo(3f, 12f)
         horizontalLineTo(21f)
         moveTo(12f, 3f)
-        cubicTo(15f, 6.5f, 15f, 17.5f, 12f, 21f)
+        curveTo(15f, 6.5f, 15f, 17.5f, 12f, 21f)
         moveTo(12f, 3f)
-        cubicTo(9f, 6.5f, 9f, 17.5f, 12f, 21f)
+        curveTo(9f, 6.5f, 9f, 17.5f, 12f, 21f)
     }
 
     val Lock: ImageVector = strokeIcon("Lock") {
@@ -279,8 +279,8 @@ object WebMcpIcons {
         moveTo(12f, 3.5f)
         lineTo(19f, 6.5f)
         verticalLineTo(12f)
-        cubicTo(19f, 16.2f, 15.8f, 19.4f, 12f, 20.5f)
-        cubicTo(8.2f, 19.4f, 5f, 16.2f, 5f, 12f)
+        curveTo(19f, 16.2f, 15.8f, 19.4f, 12f, 20.5f)
+        curveTo(8.2f, 19.4f, 5f, 16.2f, 5f, 12f)
         verticalLineTo(6.5f)
         close()
         moveTo(8.8f, 12.2f)

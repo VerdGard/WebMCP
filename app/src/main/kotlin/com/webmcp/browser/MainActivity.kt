@@ -6,11 +6,14 @@ import android.os.Build
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
 import com.webmcp.browser.browser.BrowserTab
 import com.webmcp.browser.ui.BrowserScreen
 import com.webmcp.browser.ui.BrowserViewModel
@@ -40,20 +43,18 @@ class MainActivity : ComponentActivity() {
         BrowserTab.bindAgentSource(this)
 
         setContent {
+            // System back first walks the active tab's history, then falls through to
+            // the platform (which finishes the activity). Registered here rather than
+            // by overriding onBackPressed, which is deprecated on API 33+.
+            val uiState by viewModel.state.collectAsStateWithLifecycle()
+            BackHandler(enabled = uiState.canGoBack) {
+                viewModel.back()
+            }
             BrowserScreen(
                 viewModel = viewModel,
                 onRequestPermissions = ::requestRuntimePermissions,
             )
         }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // Back closes panels via Compose state first; only then the history, then
-        // the tab.
-        if (viewModel.back()) return
-        @Suppress("DEPRECATION")
-        super.onBackPressed()
     }
 
     private fun requestRuntimePermissions() {

@@ -76,9 +76,9 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Set by the Activity so `ui_screen` can describe the visible chrome. */
     var screenDescriber: (() -> JSONObject) = { JSONObject().put("screen", "unknown") }
 
-    val registry = ToolRegistry { screenDescriber() }
+    val registry: ToolRegistry = ToolRegistry { screenDescriber() }
 
-    private val toolContext = ToolContext(
+    private val toolContext: ToolContext = ToolContext(
         appContext = app,
         tabs = tabs,
         settings = settingsStore,
@@ -87,13 +87,13 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
         serverStatus = { server.status() },
     )
 
-    val server = McpServer(
+    val server: McpServer = McpServer(
         config = mcpConfig,
         registry = registry,
         contextProvider = { toolContext },
     )
 
-    private val _state = MutableStateFlow(
+    private val _state: MutableStateFlow<UiState> = MutableStateFlow(
         UiState(
             settings = settingsStore.value,
             toolCount = registry.names().size,
