@@ -1,12 +1,9 @@
 pluginManagement {
+    // No repository content filtering here: the Kotlin plugin lives on Maven
+    // Central while AGP lives on Google's repo, and a group filter silently hides
+    // one of them (Gradle reports "plugin not found", not "filtered out").
     repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
-        }
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
