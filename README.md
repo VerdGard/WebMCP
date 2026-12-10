@@ -29,13 +29,15 @@ tool schema. Putting it in Rust buys three concrete things over doing it in Kotl
   and that file disagree.
 * **It is testable without a device.** 48 unit tests plus a `webmcp-serve` binary run the real HTTP transport on a
   laptop, so the protocol never needs an emulator to be verified.
-* **It is small.** The core is a `~200 KB` `cdylib` with one dependency (`serde_json`). No async runtime, no HTTP
-  framework, no TLS stack — the listener is loopback-only plain HTTP by design.
+* **It is small.** The core is a ~600 KB stripped `cdylib` per ABI with one runtime dependency (`serde_json`).
+  No async runtime, no HTTP framework, no TLS stack — the listener is loopback-only plain HTTP by design.
 
 ## Install
 
 Grab an APK from the [Actions tab](../../actions) (every green build publishes one) or from
 [Releases](../../releases) (tagged builds).
+
+Latest green build: <https://github.com/VerdGard/WebMCP/actions/runs/48519039530>
 
 * `webmcp-debug.apk` — debuggable, application id `com.webmcp.browser.debug`
 * `webmcp-release-unsigned.apk` — minified, **signed with the CI debug key**, not store-ready
@@ -111,8 +113,11 @@ cargo run --bin webmcp-serve -- --port 8931 --token dev
 regenerates the tool catalog. If cargo or the NDK is missing the task is skipped, and the app installs but reports
 "Rust core unavailable" in the MCP panel.
 
-CI (`.github/workflows/build.yml`) does the same from a clean runner: `cargo fmt`/`clippy`/`test`, a stale-catalog
-check, then both APKs, uploaded as artifacts and attached to a release on `v*` tags.
+CI (`.github/workflows/build.yml`) does the same from a clean runner: `cargo fmt`/`clippy`/`test` (48 tests), a
+stale-catalog check, then both APKs, uploaded as artifacts and attached to a release on `v*` tags.
+
+Every build cross-compiles the core for both ABIs, so the APK always ships a matching `libwebmcp_core.so`
+(`arm64-v8a` and `x86_64`, ~600 KB each).
 
 ## Layout
 
