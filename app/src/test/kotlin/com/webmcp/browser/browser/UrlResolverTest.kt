@@ -35,6 +35,8 @@ class UrlResolverTest {
 
     @Test
     fun `host with port keeps port`() {
+        // Regression: a colon used to be read as a scheme separator, so this became
+        // scheme "example.com" and never loaded.
         assertEquals("https://example.com:8443", UrlResolver.resolve("example.com:8443", search))
     }
 
@@ -48,6 +50,13 @@ class UrlResolverTest {
     fun `localhost uses http`() {
         assertEquals("http://localhost", UrlResolver.resolve("localhost", search))
         assertEquals("http://localhost:8931/mcp", UrlResolver.resolve("localhost:8931/mcp", search))
+    }
+
+    @Test
+    fun `unknown scheme is not passed through`() {
+        assertEquals("about:blank", UrlResolver.resolve("javascript:alert(1)", search))
+        val out = UrlResolver.resolve("notascheme:whatever", search)
+        assertTrue(out, out.contains("q="))
     }
 
     @Test
@@ -71,23 +80,22 @@ class UrlResolverTest {
     }
 
     @Test
-    fun `javascript scheme is neutralised`() {
-        assertEquals(
-            "about:blank",
-            UrlResolver.resolve("javascript:alert(1)", search),
-        )
-    }
-
-    @Test
     fun `about and data urls pass through`() {
         assertEquals("about:blank", UrlResolver.resolve("about:blank", search))
         assertEquals("data:text/plain,hi", UrlResolver.resolve("data:text/plain,hi", search))
     }
 
     @Test
-    fun `unknown tld is treated as a search`() {
-        val out = UrlResolver.resolve("foo.notarealtld", search)
-        assertTrue(out, out.contains("q=foo.notarealtld"))
+    fun `dotted name with a long alphabetic tld is a host`() {
+        // New TLDs appear constantly; a dotted name with an alphabetic last label is
+        // treated as a host rather than a search.
+        assertEquals("https://foo.notarealtld", UrlResolver.resolve("foo.notarealtld", search))
+    }
+
+    @Test
+    fun `dotted words with a numeric tail are a search`() {
+        val out = UrlResolver.resolve("version 2.0", search)
+        assertTrue(out, out.contains("q=version"))
     }
 
     @Test

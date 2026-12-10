@@ -11,17 +11,23 @@ import org.json.JSONObject
  */
 object UrlResolver {
 
-    private val SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")
-    private val IPV4 = Regex("""^\d{1,3}(\.\d{1,3}){3}(:\d+)?(/.*)?$""")
-    private val HOST_LIKE = Regex("""^[a-zA-Z0-9\u4e00-\u9fa5-]+(\.[a-zA-Z0-9\u4e00-\u9fa5-]+)+(:\d+)?(/.*)?$""")
-    private val KNOWN_TLD = Regex(
-        """\.(com|org|net|edu|gov|io|dev|app|ai|co|me|cn|uk|de|jp|fr|ru|br|in|it|nl|se|no|fi|""".trimIndent() +
-            """info|biz|xyz|top|site|online|tech|store|cloud|page|blog|news|wiki|tv|cc|gg|to|""".trimIndent() +
-            """so|sh|fm|am|ly|link|live|pro|space|website|club|shop|art|design|media|social|""".trimIndent() +
-            """mobi|name|travel|asia|kr|tw|hk|sg|au|ca|mx|es|pt|pl|tr|ua|ir|il|za|ng|ke|""".trimIndent() +
-            """local|test|example|onion)(:\d+)?(/.*)?$""".trimIndent(),
-        RegexOption.IGNORE_CASE,
+    /**
+     * Schemes we pass through untouched.
+     *
+     * A loose "anything:before-a-colon" test is wrong for a URL bar: it treats
+     * `example.com:8443` and `localhost:8931` as scheme `example.com` / `localhost`
+     * and hands the WebView a URL it cannot load. Only real schemes count.
+     */
+    private val KNOWN_SCHEMES = setOf(
+        "http", "https", "ftp", "ftps", "file", "about", "data", "blob",
+        "chrome", "view-source", "ws", "wss", "mailto", "tel", "sms", "intent",
+        "content", "magnet", "market", "javascript",
     )
+    private val IPV4 = Regex("""^\d{1,3}(\.\d{1,3}){3}(:\d+)?(/.*)?$""")
+
+    /** `host[:port][/path]` where host has at least one dot. */
+    private val HOST_LIKE =
+        Regex("""^([a-zA-Z0-9\u4e00-\u9fa5-]+(?:\.[a-zA-Z0-9\u4e00-\u9fa5-]+)+)(?::(\d+))?(/.*)?$""")
 
     /** @param input raw omnibox text
      *  @param searchTemplate template with `%s`
@@ -30,10 +36,11 @@ object UrlResolver {
         val text = input.trim()
         if (text.isEmpty()) return "about:blank"
 
-        if (SCHEME.containsMatchIn(text)) {
-            return when {
-                text.startsWith("javascript:", ignoreCase = true) -> "about:blank"
-                text.startsWith("file:", ignoreCase = true) -> text
+        val scheme = text.substringBefore(':', "").lowercase()
+        if (text.contains(':') && scheme in KNOWN_SCHEMES) {
+            return when (scheme) {
+                // Never let a typed URL smuggle a script into the address bar.
+                "javascript" -> "about:blank"
                 else -> text
             }
         }
@@ -42,8 +49,14 @@ object UrlResolver {
         if (text.equals("localhost", true) || text.startsWith("localhost:", true)) {
             return "http://$text"
         }
-        if (HOST_LIKE.matches(text) && KNOWN_TLD.containsMatchIn(text)) {
-            return "https://$text"
+        val hostMatch = HOST_LIKE.matchEntire(text)
+        if (hostMatch != null) {
+            // A dotted name whose last label is a plausible TLD is a host, matching
+            // what every mainstream mobile browser does. We do not keep an allow-list
+            // of TLDs: new ones appear constantly and a stale list silently turns
+            // real sites into searches.
+            val tld = hostMatch.groupValues[1].substringAfterLast('.')
+            if (tld.length >= 2 && tld.all { it.isLetter() }) return "https://$text"
         }
         // A single word with no dot is almost always a search, even if it looks
         // like a hostname.
