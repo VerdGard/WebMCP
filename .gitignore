@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# Rust
+core/target/
+**/*.rs.bk
+
+# Native build output (produced by scripts/build-rust.sh; CI rebuilds it)
+app/src/main/jniLibs/
+
+# Keystores
+*.jks
+*.keystore
+keystore.properties
+
+# OS / editors
+.DS_Store
+*.swp
+.vscode/

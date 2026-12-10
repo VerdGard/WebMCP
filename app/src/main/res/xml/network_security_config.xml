@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The MCP server binds 127.0.0.1 over plain HTTP, so loopback must be allowed.
+  Everything else stays subject to the platform default (TLS required from API 28),
+  because a browser must not weaken HTTPS for the pages it loads.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

@@ -1,0 +1,32 @@
+[package]
+name = "webmcp-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Protocol core for WebMCP: MCP server, JSON-RPC, HTTP transport and tool catalog"
+license = "Apache-2.0"
+repository = "https://github.com/VerdGard/WebMCP"
+
+[lib]
+name = "webmcp_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = { version = "1.0", features = ["std"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
+[[bin]]
+name = "webmcp-serve"
+path = "src/bin/serve.rs"
+
+[[bin]]
+name = "webmcp-gen-tools"
+path = "src/bin/gen_tools.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"

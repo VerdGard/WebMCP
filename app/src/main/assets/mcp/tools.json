@@ -1,0 +1,1197 @@
+{
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "webmcp",
+    "version": "0.1.0"
+  },
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List tabs",
+        "webmcp/group": "tabs"
+      },
+      "description": "List every open tab with its id, url, title, and whether it is the active tab.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "tabs_list",
+      "title": "List tabs"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Open tab",
+        "webmcp/group": "tabs"
+      },
+      "description": "Open a URL in a new tab and return its tab id. Use about:blank for an empty tab.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "description": "Open without switching to it. Default false.",
+            "type": "boolean"
+          },
+          "incognito": {
+            "description": "Open in a private tab. Default false.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "Absolute URL, or a search query tolerated by the browser.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "tab_open",
+      "title": "Open tab"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Close tab",
+        "webmcp/group": "tabs"
+      },
+      "description": "Close one tab, or every tab when tabId is omitted.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "description": "Tab id from tabs_list.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "tab_close",
+      "title": "Close tab"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Select tab",
+        "webmcp/group": "tabs"
+      },
+      "description": "Switch to a tab and bring it to the foreground.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "description": "Tab id from tabs_list.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      },
+      "name": "tab_select",
+      "title": "Select tab"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Move tab",
+        "webmcp/group": "tabs"
+      },
+      "description": "Move a tab to another position in the tab strip (0-based index).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "description": "Destination index.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tabId": {
+            "description": "Tab id from tabs_list.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tabId",
+          "index"
+        ],
+        "type": "object"
+      },
+      "name": "tab_move",
+      "title": "Move tab"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Duplicate tab",
+        "webmcp/group": "tabs"
+      },
+      "description": "Open a copy of an existing tab next to it and return the new tab id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "description": "Tab id to duplicate. Default: active tab.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "tab_duplicate",
+      "title": "Duplicate tab"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Navigate",
+        "webmcp/group": "navigation"
+      },
+      "description": "Load a URL in the active tab. Bare hosts are upgraded to https, plain words become a search. Returns the final url once loading settles.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "timeoutMs": {
+            "description": "How long to wait for the load to finish. Default 15000.",
+            "maximum": 120000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "url": {
+            "description": "Absolute URL, host, or search terms.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "navigate",
+      "title": "Navigate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Go back",
+        "webmcp/group": "navigation"
+      },
+      "description": "Go back in the active tab history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "back",
+      "title": "Go back"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Go forward",
+        "webmcp/group": "navigation"
+      },
+      "description": "Go forward in the active tab history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "forward",
+      "title": "Go forward"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Reload",
+        "webmcp/group": "navigation"
+      },
+      "description": "Reload the active page, optionally bypassing the cache.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "bypassCache": {
+            "description": "Ignore cached responses. Default false.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "reload",
+      "title": "Reload"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Stop loading",
+        "webmcp/group": "navigation"
+      },
+      "description": "Stop the current page load.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "stop_loading",
+      "title": "Stop loading"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Go home",
+        "webmcp/group": "navigation"
+      },
+      "description": "Load the configured home page in the active tab.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "go_home",
+      "title": "Go home"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Page state",
+        "webmcp/group": "content"
+      },
+      "description": "Report url, title, loading/error state, history depth, zoom and the active tab id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "get_state",
+      "title": "Page state"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read page",
+        "webmcp/group": "content"
+      },
+      "description": "Return page content as plain text, raw HTML, or simplified markdown. Long output is truncated at maxChars.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "description": "Output format. Default text.",
+            "enum": [
+              "text",
+              "html",
+              "markdown"
+            ],
+            "type": "string"
+          },
+          "maxChars": {
+            "description": "Truncate after this many characters. Default 20000.",
+            "maximum": 500000,
+            "minimum": 100,
+            "type": "integer"
+          },
+          "ref": {
+            "description": "Restrict to a snapshot element ref, e.g. e12. Optional.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "get_text",
+      "title": "Read page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List links",
+        "webmcp/group": "content"
+      },
+      "description": "Extract anchors from the page with their absolute href and text.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum links to return. Default 100.",
+            "maximum": 2000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sameOriginOnly": {
+            "description": "Only keep links on the current origin. Default false.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "get_links",
+      "title": "List links"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Page snapshot",
+        "webmcp/group": "content"
+      },
+      "description": "Return an accessibility-style outline of the page in which every interactive element carries a ref (e12). Pass those refs to click, type_text or select_option. This is the primary way to act on a page.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "includeText": {
+            "description": "Include short static text nodes for context. Default true.",
+            "type": "boolean"
+          },
+          "maxNodes": {
+            "description": "Node budget. Default 400.",
+            "maximum": 3000,
+            "minimum": 10,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "snapshot",
+      "title": "Page snapshot"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Screenshot",
+        "webmcp/group": "content"
+      },
+      "description": "Capture the visible viewport (or the full page) as PNG, save it in app storage and return its path and size.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fullPage": {
+            "description": "Capture the entire scrollable page. Default false.",
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "screenshot",
+      "title": "Screenshot"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find in page",
+        "webmcp/group": "content"
+      },
+      "description": "Highlight and count occurrences of a string in the page.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "caseSensitive": {
+            "description": "Match case. Default false.",
+            "type": "boolean"
+          },
+          "forward": {
+            "description": "Search forward. Default true.",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "Text to search for.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "find_in_page",
+      "title": "Find in page"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Click",
+        "webmcp/group": "interaction"
+      },
+      "description": "Click an element. Prefer a snapshot ref; a CSS selector or viewport coordinates also work.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "description": "Snapshot ref such as e12.",
+            "type": "string"
+          },
+          "selector": {
+            "description": "CSS selector, if no ref is given.",
+            "type": "string"
+          },
+          "waitMs": {
+            "description": "Settle time after the click. Default 300.",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "x": {
+            "description": "Viewport x in CSS pixels.",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "y": {
+            "description": "Viewport y in CSS pixels.",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "click",
+      "title": "Click"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Type text",
+        "webmcp/group": "interaction"
+      },
+      "description": "Focus an input and enter text. Optionally clear it first and submit the form.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clear": {
+            "description": "Clear existing content first. Default true.",
+            "type": "boolean"
+          },
+          "ref": {
+            "description": "Snapshot ref of the field.",
+            "type": "string"
+          },
+          "selector": {
+            "description": "CSS selector, if no ref is given.",
+            "type": "string"
+          },
+          "submit": {
+            "description": "Press Enter afterwards. Default false.",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "Text to insert.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "type_text",
+      "title": "Type text"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Select option",
+        "webmcp/group": "interaction"
+      },
+      "description": "Choose one or more values in a select element.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ref": {
+            "description": "Snapshot ref of the select.",
+            "type": "string"
+          },
+          "selector": {
+            "description": "CSS selector, if no ref is given.",
+            "type": "string"
+          },
+          "values": {
+            "description": "Option values or labels to select.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "type": "object"
+      },
+      "name": "select_option",
+      "title": "Select option"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Press key",
+        "webmcp/group": "interaction"
+      },
+      "description": "Send a key to the focused element: Enter, Tab, Escape, ArrowDown, Backspace and similar.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "Key name, e.g. Enter.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "name": "press_key",
+      "title": "Press key"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Scroll",
+        "webmcp/group": "interaction"
+      },
+      "description": "Scroll the page or a scrollable element.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Pixels to scroll. Default one viewport height / 600.",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "direction": {
+            "description": "Direction. Default down.",
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ],
+            "type": "string"
+          },
+          "ref": {
+            "description": "Scroll a specific element instead of the page.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "scroll",
+      "title": "Scroll"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Execute JavaScript",
+        "webmcp/group": "interaction"
+      },
+      "description": "Run arbitrary JavaScript in the page and return its result. Disabled when settings.javascript is off. The script runs with the page origin's privileges.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "awaitPromise": {
+            "description": "Resolve the returned promise first. Default true.",
+            "type": "boolean"
+          },
+          "script": {
+            "description": "JavaScript evaluated as an expression or function body.",
+            "type": "string"
+          },
+          "timeoutMs": {
+            "description": "Evaluation timeout. Default 10000.",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "script"
+        ],
+        "type": "object"
+      },
+      "name": "execute_js",
+      "title": "Execute JavaScript"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Wait",
+        "webmcp/group": "interaction"
+      },
+      "description": "Block until a selector exists, text appears, the page finishes loading, or the network goes idle.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "description": "What to wait for.",
+            "enum": [
+              "selector",
+              "text",
+              "load",
+              "idle",
+              "timeout"
+            ],
+            "type": "string"
+          },
+          "timeoutMs": {
+            "description": "Give up after this long. Default 10000.",
+            "maximum": 120000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "value": {
+            "description": "Selector or text; ignored for load/idle/timeout.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "condition"
+        ],
+        "type": "object"
+      },
+      "name": "wait_for",
+      "title": "Wait"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Search history",
+        "webmcp/group": "storage"
+      },
+      "description": "Search the browsing history by title or url, newest first.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum entries. Default 50.",
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "description": "Substring to match. Empty returns everything.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "history_list",
+      "title": "Search history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Clear history",
+        "webmcp/group": "storage"
+      },
+      "description": "Delete history entries for a time range.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "description": "Range to delete. Default all.",
+            "enum": [
+              "all",
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "history_clear",
+      "title": "Clear history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List bookmarks",
+        "webmcp/group": "storage"
+      },
+      "description": "List saved bookmarks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "bookmarks_list",
+      "title": "List bookmarks"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Add bookmark",
+        "webmcp/group": "storage"
+      },
+      "description": "Save a bookmark. Defaults to the active page.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "folder": {
+            "description": "Optional folder name.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title. Default: active page title.",
+            "type": "string"
+          },
+          "url": {
+            "description": "URL. Default: active page url.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "bookmark_add",
+      "title": "Add bookmark"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Remove bookmark",
+        "webmcp/group": "storage"
+      },
+      "description": "Delete bookmarks by id or url.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Bookmark id.",
+            "maximum": 1000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "url": {
+            "description": "Bookmark url.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "bookmark_remove",
+      "title": "Remove bookmark"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "List downloads",
+        "webmcp/group": "storage"
+      },
+      "description": "List files downloaded by the browser.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "downloads_list",
+      "title": "List downloads"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Download",
+        "webmcp/group": "storage"
+      },
+      "description": "Download a file to the public Downloads folder, or save page media.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "description": "Optional target filename.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Absolute file url. Default: current page.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "download",
+      "title": "Download"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Cookies",
+        "webmcp/group": "storage"
+      },
+      "description": "Read, set or clear cookies for the active site.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Operation.",
+            "enum": [
+              "list",
+              "set",
+              "clear"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Cookie name for set/clear.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Cookie url/domain scope. Default: active page.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Cookie value for set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "cookies",
+      "title": "Cookies"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Clear browsing data",
+        "webmcp/group": "storage"
+      },
+      "description": "Delete cache, cookies, history, form data or site storage.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "description": "Any of: cache, cookies, history, formdata, localstorage, webview.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "type": "object"
+      },
+      "name": "clear_data",
+      "title": "Clear browsing data"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Get settings",
+        "webmcp/group": "settings"
+      },
+      "description": "Read browser settings, or a single key when name is given.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Optional single setting key.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "settings_get",
+      "title": "Get settings"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Set settings",
+        "webmcp/group": "settings"
+      },
+      "description": "Update browser settings. Unknown keys are rejected and valid keys are echoed back.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "patch": {
+            "additionalProperties": true,
+            "description": "Map of setting keys to new values, e.g. {\"nightMode\": true}.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "patch"
+        ],
+        "type": "object"
+      },
+      "name": "settings_set",
+      "title": "Set settings"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Toggle feature",
+        "webmcp/group": "system"
+      },
+      "description": "Flip a browser feature on or off and report the new state.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "description": "Feature to toggle.",
+            "enum": [
+              "desktopMode",
+              "javascript",
+              "images",
+              "nightMode",
+              "adblock",
+              "readerMode",
+              "autoFill",
+              "incognito"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature"
+        ],
+        "type": "object"
+      },
+      "name": "toggle_feature",
+      "title": "Toggle feature"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Share",
+        "webmcp/group": "system"
+      },
+      "description": "Open the system share sheet for a url or text.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "Text to share. Default: active page title and url.",
+            "type": "string"
+          },
+          "url": {
+            "description": "Url to share.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "share",
+      "title": "Share"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false,
+        "title": "Open in app",
+        "webmcp/group": "system"
+      },
+      "description": "Hand a url to the system so another app (or a custom tab) opens it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "description": "Absolute url.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "open_external",
+      "title": "Open in app"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Server status",
+        "webmcp/group": "system"
+      },
+      "description": "Report the MCP server state: port, auth, uptime, request and tool-call counters.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "server_status",
+      "title": "Server status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Screen snapshot",
+        "webmcp/group": "system"
+      },
+      "description": "Describe the browser chrome the user sees: toolbar mode, visible panels and dialogs.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "ui_screen",
+      "title": "Screen snapshot"
+    }
+  ]
+}

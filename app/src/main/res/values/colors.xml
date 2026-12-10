@@ -1,0 +1,6 @@
+<resources>
+    <!-- Pre-Compose window background; matches the MD3 surface in Color.kt so the
+         first frame does not flash a different shade. -->
+    <color name="window_background_light">#FAFDFB</color>
+    <color name="window_background_dark">#191C1B</color>
+</resources>
