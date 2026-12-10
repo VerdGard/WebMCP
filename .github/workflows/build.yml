@@ -11,8 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Release attachment needs write access; the default token is read-only.
 permissions:
-  contents: read
+  contents: write
 
 env:
   CARGO_TERM_COLOR: always
