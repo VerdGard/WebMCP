@@ -29,10 +29,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.webmcp.browser.R
 import com.webmcp.browser.browser.UrlResolver
 
 /**
@@ -69,7 +71,7 @@ fun BrowserToolbar(
                 IconButton(onClick = onBack, enabled = state.canGoBack) {
                     Icon(
                         WebMcpIcons.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back),
                         tint = if (state.canGoBack) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
@@ -80,7 +82,7 @@ fun BrowserToolbar(
                 IconButton(onClick = onForward, enabled = state.canGoForward) {
                     Icon(
                         WebMcpIcons.ArrowForward,
-                        contentDescription = "Forward",
+                        contentDescription = stringResource(R.string.action_forward),
                         tint = if (state.canGoForward) {
                             MaterialTheme.colorScheme.onSurface
                         } else {
@@ -96,18 +98,18 @@ fun BrowserToolbar(
                 )
                 if (state.isLoading) {
                     IconButton(onClick = onReload) {
-                        Icon(WebMcpIcons.Stop, contentDescription = "Stop")
+                        Icon(WebMcpIcons.Stop, contentDescription = stringResource(R.string.action_stop))
                     }
                 } else {
                     IconButton(onClick = onReload) {
-                        Icon(WebMcpIcons.Reload, contentDescription = "Reload")
+                        Icon(WebMcpIcons.Reload, contentDescription = stringResource(R.string.action_reload))
                     }
                 }
                 IconButton(onClick = onOpenTabs) {
                     TabCountBadge(count = state.tabs.size)
                 }
                 IconButton(onClick = onOpenMenu) {
-                    Icon(WebMcpIcons.MoreVert, contentDescription = "Menu")
+                    Icon(WebMcpIcons.MoreVert, contentDescription = stringResource(R.string.action_menu))
                 }
             }
 
@@ -183,7 +185,7 @@ private fun Omnibox(
                     Box(contentAlignment = Alignment.CenterStart) {
                         if (value.isEmpty()) {
                             Text(
-                                text = "Search or type a URL",
+                                text = stringResource(R.string.omnibox_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -196,7 +198,7 @@ private fun Omnibox(
                 IconButton(onClick = { onOmniboxChange("") }) {
                     Icon(
                         WebMcpIcons.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.action_clear),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -208,7 +210,7 @@ private fun Omnibox(
 @Composable
 private fun TabCountBadge(count: Int) {
     Box(contentAlignment = Alignment.Center) {
-        Icon(WebMcpIcons.Tabs, contentDescription = "$count tabs")
+        Icon(WebMcpIcons.Tabs, contentDescription = stringResource(R.string.action_tabs))
         if (count > 1) {
             Surface(
                 shape = RoundedCornerShape(50),
@@ -236,7 +238,7 @@ private fun IncognitoBanner() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "Private tab — history and cookies are not saved",
+            text = stringResource(R.string.incognito_banner),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
             maxLines = 1,
@@ -272,12 +274,14 @@ fun BrowserBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onHome) {
-                Icon(WebMcpIcons.Home, contentDescription = "Home")
+                Icon(WebMcpIcons.Home, contentDescription = stringResource(R.string.action_home))
             }
             IconButton(onClick = onToggleBookmark) {
                 Icon(
                     imageVector = if (state.isBookmarked) WebMcpIcons.StarFilled else WebMcpIcons.Star,
-                    contentDescription = if (state.isBookmarked) "Remove bookmark" else "Bookmark",
+                    contentDescription = stringResource(
+                        if (state.isBookmarked) R.string.action_unbookmark else R.string.action_bookmark,
+                    ),
                     tint = if (state.isBookmarked) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -291,7 +295,7 @@ fun BrowserBottomBar(
             IconButton(onClick = onForward, enabled = state.canGoForward) {
                 Icon(
                     WebMcpIcons.ArrowForward,
-                    contentDescription = "Forward",
+                    contentDescription = stringResource(R.string.action_forward),
                     tint = if (state.canGoForward) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
@@ -306,7 +310,7 @@ fun BrowserBottomBar(
 @Composable
 private fun McpStatusDot(running: Boolean) {
     Box(contentAlignment = Alignment.Center) {
-        Icon(WebMcpIcons.Bolt, contentDescription = "MCP server")
+        Icon(WebMcpIcons.Bolt, contentDescription = stringResource(R.string.action_mcp))
         Box(
             modifier = Modifier
                 .padding(start = 14.dp, bottom = 12.dp)

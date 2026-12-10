@@ -37,6 +37,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.webmcp.browser.R
 import org.json.JSONArray
 
 /** Tab switcher: a grid/list of open tabs, MD3 style. */
@@ -55,12 +57,12 @@ fun TabSwitcher(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Tabs (${state.tabs.size})", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.tabs_title, state.tabs.size), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.weight(1f))
                 Button(onClick = onNewTab) {
                     Icon(WebMcpIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("New tab")
+                    Text(stringResource(R.string.action_new_tab))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -100,7 +102,7 @@ fun TabSwitcher(
                                 )
                             }
                             IconButton(onClick = { onClose(tab.id) }) {
-                                Icon(WebMcpIcons.Close, contentDescription = "Close tab")
+                                Icon(WebMcpIcons.Close, contentDescription = stringResource(R.string.action_close))
                             }
                         }
                     }
@@ -126,7 +128,7 @@ fun HistorySheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Scaffold(
             topBar = {
-                TopAppBar(title = { Text("History") })
+                TopAppBar(title = { Text(stringResource(R.string.history_title)) })
             },
         ) { padding ->
             Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
@@ -136,17 +138,21 @@ fun HistorySheet(
                         query = it
                         entries = loadHistory(it)
                     },
-                    label = { Text("Search history") },
+                    label = { Text(stringResource(R.string.history_search_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 Row {
-                    listOf("hour" to "Last hour", "day" to "Today", "all" to "All").forEach { (range, label) ->
+                    listOf(
+                        "hour" to R.string.history_range_hour,
+                        "day" to R.string.history_range_day,
+                        "all" to R.string.history_range_all,
+                    ).forEach { (range, labelRes) ->
                         TextButton(onClick = {
                             onClear(range)
                             entries = loadHistory(query)
-                        }) { Text(label) }
+                        }) { Text(stringResource(labelRes)) }
                     }
                 }
                 LazyColumn(Modifier.fillMaxWidth().height(360.dp)) {
@@ -173,7 +179,7 @@ fun HistorySheet(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            TextButton(onClick = { onOpen(e.optString("url")) }) { Text("Open") }
+                            TextButton(onClick = { onOpen(e.optString("url")) }) { Text(stringResource(R.string.action_open)) }
                         }
                     }
                 }
@@ -194,7 +200,7 @@ fun BookmarksSheet(
     var entries by remember { mutableStateOf(load()) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Text("Bookmarks (${entries.length()})", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.bookmarks_title, entries.length()), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             LazyColumn(Modifier.fillMaxWidth().height(400.dp)) {
                 val rows = (0 until entries.length()).map { entries.getJSONObject(it) }
@@ -218,12 +224,12 @@ fun BookmarksSheet(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        TextButton(onClick = { onOpen(b.optString("url")) }) { Text("Open") }
+                        TextButton(onClick = { onOpen(b.optString("url")) }) { Text(stringResource(R.string.action_open)) }
                         IconButton(onClick = {
                             onDelete(b.optLong("id"), null)
                             entries = load()
                         }) {
-                            Icon(WebMcpIcons.Close, contentDescription = "Delete bookmark")
+                            Icon(WebMcpIcons.Close, contentDescription = stringResource(R.string.action_delete_bookmark))
                         }
                     }
                 }
@@ -240,11 +246,11 @@ fun DownloadsSheet(load: () -> JSONArray, onDismiss: () -> Unit) {
     val entries = remember { load() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Text("Downloads (${entries.length()})", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.downloads_title, entries.length()), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             if (entries.length() == 0) {
                 Text(
-                    "Nothing downloaded yet.",
+                    stringResource(R.string.downloads_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

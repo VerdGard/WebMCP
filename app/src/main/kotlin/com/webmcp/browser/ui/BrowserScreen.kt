@@ -18,9 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.FrameLayout
+import com.webmcp.browser.R
 import org.json.JSONObject
 
 /**
@@ -52,7 +54,6 @@ fun BrowserScreen(
     viewModel.screenDescriber = {
         JSONObject().apply {
             put("screen", "browser")
-            put("toolbar", if (state.toolbarExpanded) "expanded" else "collapsed")
             put(
                 "visiblePanels",
                 org.json.JSONArray().apply {
@@ -146,8 +147,7 @@ fun BrowserScreen(
                     WebViewContainer(viewModel = viewModel)
                     if (state.tabs.isEmpty()) {
                         EmptyState(
-                            text = "No tabs yet. Type a URL above, or start the MCP server " +
-                                "and let a client open one.",
+                            text = stringResource(R.string.tabs_empty),
                             modifier = Modifier.align(Alignment.Center),
                         )
                     }
@@ -250,5 +250,7 @@ private fun sharePage(context: android.content.Context, title: String, url: Stri
         putExtra(android.content.Intent.EXTRA_SUBJECT, title)
         putExtra(android.content.Intent.EXTRA_TEXT, "$title\n$url")
     }
-    context.startActivity(android.content.Intent.createChooser(intent, "Share page"))
+    context.startActivity(
+        android.content.Intent.createChooser(intent, context.getString(R.string.menu_share)),
+    )
 }

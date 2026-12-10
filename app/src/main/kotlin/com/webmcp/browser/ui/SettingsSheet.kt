@@ -27,6 +27,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.webmcp.browser.R
 import androidx.compose.ui.unit.dp
 import com.webmcp.browser.browser.BrowserSettings
 
@@ -42,14 +44,14 @@ fun SettingsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
             Column(
                 modifier = Modifier
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 8.dp),
             ) {
-                SectionHeader("Search")
+                SectionHeader(stringResource(R.string.settings_section_search))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -73,32 +75,32 @@ fun SettingsSheet(
                 }
 
                 HorizontalDivider()
-                SectionHeader("Page")
+                SectionHeader(stringResource(R.string.settings_section_page))
                 ToggleRow(
-                    title = "JavaScript",
-                    subtitle = "Required by every MCP tool that reads or drives the page",
+                    title = stringResource(R.string.settings_javascript),
+                    subtitle = stringResource(R.string.settings_javascript_hint),
                     checked = settings.javascript,
                     onChange = { onUpdate(mapOf("javascript" to it)) },
                 )
                 ToggleRow(
-                    title = "Load images",
+                    title = stringResource(R.string.settings_images),
                     checked = settings.images,
                     onChange = { onUpdate(mapOf("images" to it)) },
                 )
                 ToggleRow(
-                    title = "Desktop site",
-                    subtitle = "Requests the desktop layout and a wider user agent",
+                    title = stringResource(R.string.settings_desktop),
+                    subtitle = stringResource(R.string.settings_desktop_hint),
                     checked = settings.desktopMode,
                     onChange = { onUpdate(mapOf("desktopMode" to it)) },
                 )
                 ToggleRow(
-                    title = "Reader mode",
-                    subtitle = "Simplifies pages that expose an article container",
+                    title = stringResource(R.string.settings_reader),
+                    subtitle = stringResource(R.string.settings_reader_hint),
                     checked = settings.readerMode,
                     onChange = { onUpdate(mapOf("readerMode" to it)) },
                 )
                 ToggleRow(
-                    title = "Autofill",
+                    title = stringResource(R.string.settings_autofill),
                     checked = settings.autoFill,
                     onChange = { onUpdate(mapOf("autoFill" to it)) },
                 )
@@ -106,37 +108,37 @@ fun SettingsSheet(
                 TextZoomRow(settings.textZoom) { onUpdate(mapOf("textZoom" to it)) }
 
                 HorizontalDivider()
-                SectionHeader("Privacy")
+                SectionHeader(stringResource(R.string.settings_section_privacy))
                 ToggleRow(
-                    title = "Ad blocking",
-                    subtitle = "Hides common ad slots and trackers on load",
+                    title = stringResource(R.string.settings_adblock),
+                    subtitle = stringResource(R.string.settings_adblock_hint),
                     checked = settings.adblock,
                     onChange = { onUpdate(mapOf("adblock" to it)) },
                 )
                 ToggleRow(
-                    title = "Do Not Track",
+                    title = stringResource(R.string.settings_dnt),
                     checked = settings.doNotTrack,
                     onChange = { onUpdate(mapOf("doNotTrack" to it)) },
                 )
                 ToggleRow(
-                    title = "Save history",
+                    title = stringResource(R.string.settings_save_history),
                     checked = settings.saveHistory,
                     onChange = { onUpdate(mapOf("saveHistory" to it)) },
                 )
                 ToggleRow(
-                    title = "Night mode",
+                    title = stringResource(R.string.settings_night_mode),
                     checked = settings.nightMode,
                     onChange = { onUpdate(mapOf("nightMode" to it)) },
                 )
                 ToggleRow(
-                    title = "Follow system theme",
+                    title = stringResource(R.string.settings_follow_system),
                     checked = settings.nightModeFollowSystem,
                     onChange = { onUpdate(mapOf("nightModeFollowSystem" to it)) },
                 )
 
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = "Home page: ${settings.homePage}",
+                    text = stringResource(R.string.settings_home_page, settings.homePage),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -177,7 +179,7 @@ private fun ToggleRow(
 private fun TextZoomRow(textZoom: Int, onCommit: (Int) -> Unit) {
     var value by remember(textZoom) { mutableFloatStateOf(textZoom.toFloat()) }
     ListItem(
-        headlineContent = { Text("Text size — ${value.toInt()}%") },
+        headlineContent = { Text(stringResource(R.string.settings_text_zoom, value.toInt())) },
         supportingContent = {
             Slider(
                 value = value,

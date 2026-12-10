@@ -48,15 +48,12 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
         val isBookmarked: Boolean = false,
         val incognito: Boolean = false,
         val serverRunning: Boolean = false,
-        val serverState: String = "STOPPED",
         val serverPort: Int = 0,
         val serverError: String = "",
-        val toolCount: Int = 0,
         val requestCount: Long = 0,
         val callCount: Long = 0,
         val errorCount: Long = 0,
         val settings: BrowserSettings = BrowserSettings(),
-        val toolbarExpanded: Boolean = true,
     )
 
     data class TabInfo(
@@ -96,8 +93,6 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _state: MutableStateFlow<UiState> = MutableStateFlow(
         UiState(
             settings = settingsStore.value,
-            toolCount = registry.names().size,
-            serverState = if (server.state == McpServer.State.RUNNING) "RUNNING" else "STOPPED",
             serverRunning = server.state == McpServer.State.RUNNING,
         ),
     )
@@ -149,10 +144,8 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
         val status = server.status()
         _state.value = _state.value.copy(
             serverRunning = status.optBoolean("running", false),
-            serverState = status.optString("state", "STOPPED"),
             serverPort = status.optInt("port", 0),
             serverError = status.optString("lastError", ""),
-            toolCount = status.optInt("toolCount", registry.names().size),
             requestCount = status.optLong("requests", 0),
             callCount = status.optLong("toolCalls", 0),
             errorCount = status.optLong("errors", 0),
@@ -313,10 +306,6 @@ class BrowserViewModel(private val app: Application) : AndroidViewModel(app) {
         tabs.setIncognito(enabled)
         updateSettings(mapOf("incognito" to enabled))
         publishTabs()
-    }
-
-    fun setToolbarExpanded(expanded: Boolean) {
-        _state.value = _state.value.copy(toolbarExpanded = expanded)
     }
 
     fun historySuggestions(prefix: String): List<String> =

@@ -33,8 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.webmcp.browser.R
 
 /**
  * MCP control panel: the server's state, how to connect a client, and the tools.
@@ -43,6 +45,9 @@ import androidx.compose.ui.unit.dp
  * shows the live counters the Rust core reports, so a user can see tool calls
  * arriving as a client drives the browser.
  */
+/** The two values the panel can copy; drives the confirmation message. */
+private enum class CopiedValue { Endpoint, Token }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun McpPanel(
@@ -60,7 +65,9 @@ fun McpPanel(
 ) {
     val clipboard = LocalClipboardManager.current
     var showToken by remember { mutableStateOf(false) }
-    var copied by remember { mutableStateOf("") }
+    // Which value was just copied, or null. An enum rather than a string so the
+    // confirmation text stays translatable and cannot drift from the buttons.
+    var copied by remember { mutableStateOf<CopiedValue?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -72,9 +79,9 @@ fun McpPanel(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(WebMcpIcons.Server, contentDescription = null, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("MCP server", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.mcp_title), style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.weight(1f))
-                StatusChip(state.serverRunning, state.serverState)
+                StatusChip(state.serverRunning)
             }
 
             Spacer(Modifier.height(12.dp))
@@ -86,34 +93,46 @@ fun McpPanel(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    LabeledValue("Endpoint", endpoint) {
+                    LabeledValue(stringResource(R.string.mcp_endpoint), endpoint) {
                         clipboard.setText(AnnotatedString(endpoint))
-                        copied = "endpoint"
+                        copied = CopiedValue.Endpoint
                     }
                     Spacer(Modifier.height(10.dp))
                     LabeledValue(
-                        label = "Token",
+                        label = stringResource(R.string.mcp_token),
                         value = when {
-                            !nativeAvailable -> "core unavailable"
-                            token.isEmpty() -> "(auth disabled)"
+                            !nativeAvailable -> stringResource(R.string.mcp_token_core_missing)
+                            token.isEmpty() -> stringResource(R.string.mcp_token_auth_disabled)
                             showToken -> token
                             else -> "•".repeat(24)
                         },
                     ) {
                         if (token.isNotEmpty()) {
                             clipboard.setText(AnnotatedString(token))
-                            copied = "token"
+                            copied = CopiedValue.Token
                         }
                     }
                     Row {
                         TextButton(onClick = { showToken = !showToken }) {
-                            Text(if (showToken) "Hide token" else "Show token")
+                            Text(
+                                stringResource(
+                                    if (showToken) R.string.mcp_hide_token else R.string.mcp_show_token,
+                                ),
+                            )
                         }
-                        TextButton(onClick = onRotateToken) { Text("Rotate") }
+                        TextButton(onClick = onRotateToken) { Text(stringResource(R.string.mcp_rotate)) }
                     }
-                    if (copied.isNotEmpty()) {
+                    copied?.let { value ->
                         Text(
-                            "copied $copied",
+                            stringResource(
+                                R.string.mcp_copied,
+                                stringResource(
+                                    when (value) {
+                                        CopiedValue.Token -> R.string.mcp_copied_token
+                                        CopiedValue.Endpoint -> R.string.mcp_copied_endpoint
+                                    },
+                                ),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -125,10 +144,10 @@ fun McpPanel(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.serverRunning) {
-                    OutlinedButton(onClick = onToggleServer) { Text("Stop") }
-                    OutlinedButton(onClick = onRestart) { Text("Restart") }
+                    OutlinedButton(onClick = onToggleServer) { Text(stringResource(R.string.mcp_stop)) }
+                    OutlinedButton(onClick = onRestart) { Text(stringResource(R.string.mcp_restart)) }
                 } else {
-                    FilledTonalButton(onClick = onToggleServer) { Text("Start server") }
+                    FilledTonalButton(onClick = onToggleServer) { Text(stringResource(R.string.mcp_start)) }
                 }
             }
 
@@ -137,10 +156,10 @@ fun McpPanel(
             Spacer(Modifier.height(8.dp))
 
             ListItem(
-                headlineContent = { Text("Require bearer token") },
+                headlineContent = { Text(stringResource(R.string.mcp_require_auth)) },
                 supportingContent = {
                     Text(
-                        "Loopback-only server. Turning auth off makes any local app able to drive the browser.",
+                        stringResource(R.string.mcp_require_auth_hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 },
@@ -151,22 +170,30 @@ fun McpPanel(
 
             Spacer(Modifier.height(8.dp))
 
-            Text("Activity", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mcp_section_activity), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatCard("Requests", state.requestCount.toString(), Modifier.weight(1f))
-                StatCard("Tool calls", state.callCount.toString(), Modifier.weight(1f))
-                StatCard("Errors", state.errorCount.toString(), Modifier.weight(1f))
+                StatCard(stringResource(R.string.mcp_stat_requests), state.requestCount.toString(), Modifier.weight(1f))
+                StatCard(stringResource(R.string.mcp_stat_calls), state.callCount.toString(), Modifier.weight(1f))
+                StatCard(stringResource(R.string.mcp_stat_errors), state.errorCount.toString(), Modifier.weight(1f))
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("Build", style = MaterialTheme.typography.titleMedium)
+            if (state.serverRunning && state.serverPort > 0) {
+                Text(
+                    stringResource(R.string.mcp_port, state.serverPort),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            Text(stringResource(R.string.mcp_section_build), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (nativeAvailable) {
-                    "Rust core $coreVersion — ${toolNames.size} tools registered"
+                    stringResource(R.string.mcp_build_info, coreVersion, toolNames.size)
                 } else {
-                    "Rust core unavailable for this ABI; tools cannot run"
+                    stringResource(R.string.mcp_build_missing)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (nativeAvailable) {
@@ -185,7 +212,7 @@ fun McpPanel(
             }
 
             Spacer(Modifier.height(16.dp))
-            Text("Connect a client", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mcp_section_connect), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(6.dp))
             Text(
                 text = connectSnippet(endpoint, token),
@@ -198,12 +225,14 @@ fun McpPanel(
 }
 
 @Composable
-private fun StatusChip(running: Boolean, stateName: String) {
+private fun StatusChip(running: Boolean) {
     AssistChip(
         onClick = {},
         label = {
             Text(
-                text = if (running) "running" else stateName.lowercase(),
+                text = stringResource(
+                    if (running) R.string.mcp_status_running else R.string.mcp_status_stopped,
+                ),
                 style = MaterialTheme.typography.labelMedium,
             )
         },
@@ -236,7 +265,7 @@ private fun LabeledValue(label: String, value: String, onCopy: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onCopy) { Text("Copy") }
+            TextButton(onClick = onCopy) { Text(stringResource(R.string.action_copy)) }
         }
     }
 }

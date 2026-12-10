@@ -18,22 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.webmcp.browser.R
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-
-/** Actions exposed by the overflow menu. */
-enum class MenuAction(val label: String) {
-    NewTab("New tab"),
-    History("History"),
-    Bookmarks("Bookmarks"),
-    Downloads("Downloads"),
-    Share("Share page"),
-    AddBookmark("Bookmark this page"),
-    DesktopSite("Desktop site"),
-    FindInPage("Find in page"),
-    Settings("Settings"),
-    McpPanel("MCP server"),
-}
 
 /**
  * Side drawer holding the actions that do not fit in the toolbar.
@@ -71,7 +59,7 @@ fun BrowserDrawer(
                 )
                 MenuAction.entries.forEach { action ->
                     NavigationDrawerItem(
-                        label = { Text(action.label) },
+                        label = { Text(action.label()) },
                         selected = false,
                         onClick = {
                             // Close first, then act: opening a sheet while the
@@ -87,11 +75,11 @@ fun BrowserDrawer(
                 }
                 ListItem(
                     headlineContent = {
-                        Text("WebMCP browser", style = MaterialTheme.typography.labelSmall)
+                        Text("WebMCP", style = MaterialTheme.typography.labelSmall)
                     },
                     supportingContent = {
                         Text(
-                            "Rust MCP core, Kotlin/Compose shell",
+                            stringResource(R.string.drawer_subtitle),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     },

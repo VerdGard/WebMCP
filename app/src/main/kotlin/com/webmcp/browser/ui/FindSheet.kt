@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.webmcp.browser.R
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 
@@ -51,7 +53,7 @@ fun FindSheet(
                         text = it
                         matches = null
                     },
-                    label = { Text("Find in page") },
+                    label = { Text(stringResource(R.string.find_hint)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submit() }),
@@ -62,17 +64,16 @@ fun FindSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = when (val m = matches) {
-                        null -> "Press search to highlight matches"
-                        0 -> "No matches"
-                        1 -> "1 match"
-                        else -> "$m matches"
+                        null -> stringResource(R.string.find_prompt)
+                        0 -> stringResource(R.string.find_none)
+                        else -> stringResource(R.string.find_count, m)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = submit) { Text("Find") }
-                TextButton(onClick = onClose) { Text("Close") }
+                TextButton(onClick = submit) { Text(stringResource(R.string.action_find)) }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
             }
         }
     }

@@ -1,3 +1,111 @@
 <resources>
     <string name="app_name">WebMCP</string>
+
+    <!-- 顶栏 / 底栏 -->
+    <string name="action_back">后退</string>
+    <string name="action_forward">前进</string>
+    <string name="action_reload">刷新</string>
+    <string name="action_stop">停止加载</string>
+    <string name="action_home">主页</string>
+    <string name="action_bookmark">收藏</string>
+    <string name="action_unbookmark">取消收藏</string>
+    <string name="action_tabs">标签页</string>
+    <string name="action_menu">菜单</string>
+    <string name="action_mcp">MCP 服务</string>
+    <string name="action_clear">清空</string>
+    <string name="action_close">关闭</string>
+    <string name="action_open">打开</string>
+    <string name="action_copy">复制</string>
+    <string name="action_find">查找</string>
+    <string name="action_new_tab">新建标签页</string>
+    <string name="action_delete_bookmark">删除收藏</string>
+
+    <string name="omnibox_hint">搜索或输入网址</string>
+    <string name="incognito_banner">无痕标签页 — 不保存历史与 Cookie</string>
+
+    <!-- 菜单 -->
+    <string name="menu_new_tab">新建标签页</string>
+    <string name="menu_history">历史记录</string>
+    <string name="menu_bookmarks">收藏夹</string>
+    <string name="menu_downloads">下载</string>
+    <string name="menu_share">分享页面</string>
+    <string name="menu_add_bookmark">收藏此页</string>
+    <string name="menu_desktop_site">桌面版网站</string>
+    <string name="menu_find_in_page">页内查找</string>
+    <string name="menu_settings">设置</string>
+    <string name="menu_mcp_panel">MCP 服务</string>
+    <string name="drawer_subtitle">Rust MCP 内核，Kotlin/Compose 外壳</string>
+
+    <!-- 标签页 -->
+    <string name="tabs_title">标签页（%1$d）</string>
+    <string name="tabs_empty">还没有标签页。在上方输入网址，或启动 MCP 服务后由客户端打开。</string>
+
+    <!-- 历史记录 -->
+    <string name="history_title">历史记录</string>
+    <string name="history_search_hint">搜索历史</string>
+    <string name="history_range_hour">最近一小时</string>
+    <string name="history_range_day">今天</string>
+    <string name="history_range_all">全部</string>
+
+    <!-- 收藏夹 / 下载 -->
+    <string name="bookmarks_title">收藏夹（%1$d）</string>
+    <string name="downloads_title">下载（%1$d）</string>
+    <string name="downloads_empty">还没有下载记录。</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_section_search">搜索引擎</string>
+    <string name="settings_section_page">页面</string>
+    <string name="settings_section_privacy">隐私</string>
+    <string name="settings_javascript">JavaScript</string>
+    <string name="settings_javascript_hint">所有读取或操作页面的 MCP 工具都依赖它</string>
+    <string name="settings_images">加载图片</string>
+    <string name="settings_desktop">桌面版网站</string>
+    <string name="settings_desktop_hint">请求桌面布局并发送桌面版 UA</string>
+    <string name="settings_reader">阅读模式</string>
+    <string name="settings_reader_hint">简化带有文章容器的页面</string>
+    <string name="settings_autofill">自动填充</string>
+    <string name="settings_text_zoom">字号 — %1$d%%</string>
+    <string name="settings_adblock">广告拦截</string>
+    <string name="settings_adblock_hint">加载时隐藏常见广告位与跟踪器</string>
+    <string name="settings_dnt">请勿跟踪（DNT）</string>
+    <string name="settings_save_history">保存历史记录</string>
+    <string name="settings_night_mode">夜间模式</string>
+    <string name="settings_follow_system">跟随系统主题</string>
+    <string name="settings_home_page">主页：%1$s</string>
+
+    <!-- 页内查找 -->
+    <string name="find_hint">页内查找</string>
+    <string name="find_prompt">按“查找”高亮匹配项</string>
+    <string name="find_none">没有匹配项</string>
+    <string name="find_count">%1$d 处匹配</string>
+
+    <!-- MCP 面板 -->
+    <string name="mcp_title">MCP 服务</string>
+    <string name="mcp_status_running">运行中</string>
+    <string name="mcp_status_stopped">已停止</string>
+    <string name="mcp_endpoint">端点</string>
+    <string name="mcp_token">令牌</string>
+    <string name="mcp_token_auth_disabled">（已关闭鉴权）</string>
+    <string name="mcp_token_core_missing">内核不可用</string>
+    <string name="mcp_show_token">显示令牌</string>
+    <string name="mcp_hide_token">隐藏令牌</string>
+    <string name="mcp_rotate">重新生成</string>
+    <string name="mcp_start">启动服务</string>
+    <string name="mcp_stop">停止</string>
+    <string name="mcp_restart">重启</string>
+    <string name="mcp_copied">已复制%1$s</string>
+    <string name="mcp_copied_token">令牌</string>
+    <string name="mcp_copied_endpoint">端点</string>
+    <string name="mcp_require_auth">要求 Bearer 令牌</string>
+    <string name="mcp_require_auth_hint">服务仅监听回环地址。关闭鉴权后，本机任意应用都能操控浏览器。</string>
+    <string name="mcp_section_activity">活动</string>
+    <string name="mcp_stat_requests">请求</string>
+    <string name="mcp_stat_calls">工具调用</string>
+    <string name="mcp_stat_errors">错误</string>
+    <string name="mcp_port">端口 %1$d</string>
+    <string name="mcp_section_build">构建</string>
+    <string name="mcp_build_info">Rust 内核 %1$s — 已注册 %2$d 个工具</string>
+    <string name="mcp_build_missing">当前 ABI 缺少 Rust 内核，工具无法执行</string>
+    <string name="mcp_section_connect">连接客户端</string>
 </resources>
