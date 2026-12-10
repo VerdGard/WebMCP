@@ -62,13 +62,13 @@ class McpServer(
             state = State.ERROR
             lastError = "libwebmcp_core.so could not be loaded; this build has no Rust core for this ABI"
             config.lastError = lastError
-            notify()
+            publishStatus()
             return false
         }
         if (state == State.RUNNING) return true
 
         state = State.STARTING
-        notify()
+        publishStatus()
         val token = currentToken()
         val requested = config.preferredPort
         val result = runCatching { McpNative.nativeStart(requested, token, BIND) }
@@ -76,7 +76,7 @@ class McpServer(
                 state = State.ERROR
                 lastError = "nativeStart failed: ${it.message}"
                 config.lastError = lastError
-                notify()
+                publishStatus()
                 return false
             }
         val json = runCatching { JSONObject(result) }.getOrNull()
@@ -84,7 +84,7 @@ class McpServer(
             state = State.ERROR
             lastError = json?.optString("error").orEmpty().ifBlank { "core refused to start: $result" }
             config.lastError = lastError
-            notify()
+            publishStatus()
             return false
         }
 
@@ -94,7 +94,7 @@ class McpServer(
         config.lastError = ""
         state = State.RUNNING
         startDispatchLoop()
-        notify()
+        publishStatus()
         return true
     }
 
@@ -107,7 +107,7 @@ class McpServer(
         state = State.STOPPED
         port = 0
         config.boundPort = 0
-        notify()
+        publishStatus()
     }
 
     fun restart(): Boolean {
@@ -179,7 +179,7 @@ class McpServer(
     /** Endpoint string clients paste into their MCP config. */
     fun endpoint(): String = "http://$BIND:$port/mcp"
 
-    private fun notify() {
+    private fun publishStatus() {
         onStatusChanged(status())
     }
 
